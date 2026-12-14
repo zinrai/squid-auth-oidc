@@ -17,6 +17,11 @@ Download the binary for your architecture from the
 [releases](https://github.com/zinrai/squid-auth-oidc/releases).
 `squid-auth-oidc -version` prints which release it is.
 
+Release images are published as `ghcr.io/zinrai/squid-auth-oidc`, with the
+helper at `/usr/local/libexec/squid-auth-oidc`. The image is for copying the
+helper out, such as from a Kubernetes init container into a volume shared with
+the Squid container: `cp /usr/local/libexec/squid-auth-oidc <volume>/`.
+
 ## Squid configuration
 
 ```
