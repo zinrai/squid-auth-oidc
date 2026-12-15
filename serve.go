@@ -25,7 +25,7 @@ func respond(auth *authenticator, line string) string {
 	login, password, err := parseRequest(line)
 	if err != nil {
 		slog.Error("unreadable request", "error", err)
-		return codeBH
+		return withoutGroups(codeBH)
 	}
 
 	v := auth.check(login, password)
@@ -41,7 +41,7 @@ func respond(auth *authenticator, line string) string {
 	answer, err := formatResponse(v)
 	if err != nil {
 		slog.Error("cannot encode answer", "login", login, "error", err)
-		return codeBH
+		return withoutGroups(codeBH)
 	}
 	return answer
 }

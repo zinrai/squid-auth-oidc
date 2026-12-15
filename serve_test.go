@@ -18,7 +18,7 @@ func TestAnswersEachRequestLineWithOneLine(t *testing.T) {
 	if err := serve(auth, strings.NewReader(in), &out); err != nil {
 		t.Fatal(err)
 	}
-	want := "OK groups_=web groups_=data\nERR\nBH\n"
+	want := "OK groups_=web groups_=data\nERR groups_=\nBH groups_=\n"
 	if out.String() != want {
 		t.Fatalf("answers = %q, want %q", out.String(), want)
 	}

@@ -37,20 +37,17 @@ func parseRequest(line string) (string, string, error) {
 	return login, password, nil
 }
 
-// The groups key is sent even when empty, not left out: Squid merges
-// annotations into the cached user, so an answer without the key would keep
-// the last groups.
 func formatResponse(v verdict) (string, error) {
 	switch v.outcome {
 	case rejected:
 		// No message=: it can reach the client and would describe the policy.
-		return codeERR, nil
+		return withoutGroups(codeERR), nil
 	case broken:
-		return codeBH, nil
+		return withoutGroups(codeBH), nil
 	}
 
 	if len(v.groups) == 0 {
-		return codeOK + " " + groupsKey + "=", nil
+		return withoutGroups(codeOK), nil
 	}
 	var b strings.Builder
 	b.WriteString(codeOK)
@@ -62,6 +59,13 @@ func formatResponse(v verdict) (string, error) {
 		b.WriteString(" " + groupsKey + "=" + value)
 	}
 	return b.String(), nil
+}
+
+// The groups key is sent empty, not left out, on ERR and BH too: Squid merges
+// every answer's annotations into the user it caches per login, so an answer
+// without the key would keep the last accepted token's groups.
+func withoutGroups(code string) string {
+	return code + " " + groupsKey + "="
 }
 
 var errControl = errors.New("contains a control character")

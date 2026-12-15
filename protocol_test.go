@@ -25,9 +25,12 @@ func TestListsEveryGroup(t *testing.T) {
 	assertAnswer(t, verdict{outcome: accepted, groups: []string{"web", "data"}}, "OK groups_=web groups_=data")
 }
 
-// Squid keeps the previous answer's value for a key the new answer omits.
+// Squid keeps the previous answer's value for a key the new answer omits,
+// whatever the answer.
 func TestSendsGroupsKeyEvenWithoutGroups(t *testing.T) {
 	assertAnswer(t, verdict{outcome: accepted}, "OK groups_=")
+	assertAnswer(t, verdict{outcome: rejected}, "ERR groups_=")
+	assertAnswer(t, verdict{outcome: broken}, "BH groups_=")
 }
 
 func TestQuotesGroupsWithSpaces(t *testing.T) {
@@ -43,8 +46,8 @@ func TestRefusesGroupsThatWouldSplitTheAnswer(t *testing.T) {
 }
 
 func TestGivesNoReasonToTheClient(t *testing.T) {
-	assertAnswer(t, verdict{outcome: rejected, reason: "login does not match"}, "ERR")
-	assertAnswer(t, verdict{outcome: broken, reason: "discovery failed"}, "BH")
+	assertAnswer(t, verdict{outcome: rejected, reason: "login does not match"}, "ERR groups_=")
+	assertAnswer(t, verdict{outcome: broken, reason: "discovery failed"}, "BH groups_=")
 }
 
 func assertAnswer(t *testing.T, v verdict, want string) {

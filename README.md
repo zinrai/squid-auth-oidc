@@ -73,13 +73,15 @@ inherit it.
 |--------|------|
 | `OK groups_=<group> ...` | Valid token whose login matches. One `groups_` per group |
 | `OK groups_=` | Valid token without groups |
-| `ERR` | Bad signature, wrong issuer or audience, expired, login mismatch, unsigned |
-| `BH` | The issuer or its key set could not be fetched, or a group name holds a control character |
+| `ERR groups_=` | Bad signature, wrong issuer or audience, expired, login mismatch, unsigned |
+| `BH groups_=` | The issuer or its key set could not be fetched, or a group name holds a control character |
 
-`groups_` is sent even when empty. Squid merges a helper's annotations into the
-credentials it caches per login, so an answer that left the key out would keep
-the previous answer's groups. The trailing underscore marks the key as custom
-to Squid 7, which otherwise logs a warning for every answer.
+`groups_` is sent in every answer, even when empty. Squid merges a helper's
+annotations into the credentials it caches per login, whatever the answer, so
+an answer that left the key out would keep the previous answer's groups, and
+`%{groups_}note` would log them for a refused token. The trailing underscore
+marks the key as custom to Squid 7, which otherwise logs a warning for every
+answer.
 
 Discovery runs on the first request, not at startup, so the helper keeps
 running while the issuer is down and answers `BH` until it is back. Keys are
